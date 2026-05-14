@@ -1,0 +1,16 @@
+{
+  "company": "FAST-NU",
+  "founded": 1980,
+  "active": true,
+  "ceo": null,
+  "employees": [
+    { "id": 101, "name": "Hassan", "skills": ["C", "Python"] },
+    { "id": 102, "name": "Ayesha & Co.", "skills": ["Java", "C++"] }
+  ],
+  "metrics": {
+    "revenue": 1.25e6,
+    "growth": -0.045,
+    "tags": ["edu", "research"]
+  },
+  "note": "Symbols < > & must be escaped"
+}

@@ -1,0 +1,33 @@
+<root>
+  <company>FAST-NU</company>
+  <founded>1980</founded>
+  <active>true</active>
+  <ceo/>
+  <employees>
+    <item>
+      <id>101</id>
+      <name>Hassan</name>
+      <skills>
+        <item>C</item>
+        <item>Python</item>
+      </skills>
+    </item>
+    <item>
+      <id>102</id>
+      <name>Ayesha &amp; Co.</name>
+      <skills>
+        <item>Java</item>
+        <item>C++</item>
+      </skills>
+    </item>
+  </employees>
+  <metrics>
+    <revenue>1.25e6</revenue>
+    <growth>-0.045</growth>
+    <tags>
+      <item>edu</item>
+      <item>research</item>
+    </tags>
+  </metrics>
+  <note>Symbols &lt; &gt; &amp; must be escaped</note>
+</root>

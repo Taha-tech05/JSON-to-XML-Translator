@@ -1,0 +1,88 @@
+package json2xml;
+
+import java_cup.runtime.*;
+
+parser code {:
+    /* Where the AST root ends up after a successful parse. */
+    public ASTNode result = null;
+
+    /* Set to true when syntax_error fires so Main can detect failure. */
+    public boolean parseError = false;
+
+    /* Symbol.left and Symbol.right hold the line and column we packed in
+     * from the scanner. Use them to print a precise error. */
+    @Override
+    public void syntax_error(Symbol cur) {
+        parseError = true;
+        int line = (cur != null) ? cur.left  : 0;
+        int col  = (cur != null) ? cur.right : 0;
+        String near = (cur != null && cur.value != null) ? cur.value.toString() : "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("Syntax Error (line ").append(line)
+          .append(", col ").append(col).append("): unexpected token");
+        if (!near.isEmpty()) sb.append(" '").append(near).append("'");
+        System.err.println(sb.toString());
+    }
+
+    /* Suppress the default "Couldn't repair and continue parse" follow-up. */
+    @Override
+    public void unrecovered_syntax_error(Symbol cur) throws java.lang.Exception {
+        done_parsing();
+    }
+
+    @Override
+    public void report_fatal_error(String message, Object info) throws java.lang.Exception {
+        /* Already reported via syntax_error; just stop. */
+        done_parsing();
+    }
+:};
+
+/* -------- Terminals -------- */
+
+terminal LBRACE, RBRACE, LBRACKET, RBRACKET, COLON, COMMA, NULL;
+terminal String  STRING;
+terminal String  NUMBER;
+terminal Boolean BOOL;
+
+/* -------- Non-terminals -------- */
+
+non terminal ASTNode    program, value, object, array;
+non terminal JsonObject pairs;
+non terminal JsonArray  values;
+
+/* -------- Rules -------- */
+
+program ::= value:v {: parser.result = v; RESULT = v; :};
+
+value ::=
+      object:o          {: RESULT = o; :}
+    | array:a           {: RESULT = a; :}
+    | STRING:s          {: RESULT = new JsonScalars.JsonString(s); :}
+    | NUMBER:n          {: RESULT = new JsonScalars.JsonNumber(n); :}
+    | BOOL:b            {: RESULT = new JsonScalars.JsonBool(b.booleanValue()); :}
+    | NULL              {: RESULT = new JsonScalars.JsonNull(); :}
+    ;
+
+object ::=
+      LBRACE RBRACE                 {: RESULT = new JsonObject(); :}
+    | LBRACE pairs:p RBRACE         {: RESULT = p; :}
+    ;
+
+pairs ::=
+      STRING:k COLON value:v
+        {: JsonObject o = new JsonObject(); o.add(k, v); RESULT = o; :}
+    | pairs:p COMMA STRING:k COLON value:v
+        {: p.add(k, v); RESULT = p; :}
+    ;
+
+array ::=
+      LBRACKET RBRACKET             {: RESULT = new JsonArray(); :}
+    | LBRACKET values:v RBRACKET    {: RESULT = v; :}
+    ;
+
+values ::=
+      value:v
+        {: JsonArray a = new JsonArray(); a.add(v); RESULT = a; :}
+    | values:a COMMA value:v
+        {: a.add(v); RESULT = a; :}
+    ;
